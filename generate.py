@@ -34,22 +34,26 @@ def make_script():
     """
 
     for attempt in range(5):
-    try:
-        response = requests.post(
-            url,
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=(20, 180)
-        )
-        if response.status_code in [429, 500, 502, 503, 504]:
-            if attempt < 4:
-                time.sleep(2 ** (attempt + 1))
-                continue
-        response.raise_for_status()
-        break
-    except requests.exceptions.Timeout:
-        if attempt == 4:
-            raise
-        time.sleep(2 ** (attempt + 1))
+        try:
+            response = requests.post(
+                url,
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+                timeout=(20, 180)
+            )
+
+            if response.status_code in [429, 500, 502, 503, 504]:
+                if attempt < 4:
+                    time.sleep(2 ** (attempt + 1))
+                    continue
+
+            response.raise_for_status()
+            break
+
+        except requests.exceptions.Timeout:
+            if attempt == 4:
+                raise
+            time.sleep(2 ** (attempt + 1))
+
     text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
     text = text.replace("```json", "").replace("```", "").strip()
     return json.loads(text)
