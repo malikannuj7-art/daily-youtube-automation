@@ -36,7 +36,7 @@ def make_script():
     response = requests.post(
         url,
         json={"contents": [{"parts": [{"text": prompt}]}]},
-        timeout=60
+        timeout=(20, 180)
     )
     response.raise_for_status()
     text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
